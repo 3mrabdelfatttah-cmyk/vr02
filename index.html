@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Textured Virtual Living Room</title>
+  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+  <style>
+    body { margin: 0; }
+    #panel {
+      position: fixed; z-index: 9999; top: 8px; left: 8px;
+      color: white; background: #172b39; padding: 8px;
+      border-radius: 8px; max-width: 95vw;
+      font: 13px Arial, sans-serif;
+    }
+    button {
+      padding: 8px 10px; margin: 2px; border: 0;
+      border-radius: 4px; cursor: pointer; font-weight: 600;
+    }
+    #status { font: 13px Arial, sans-serif; margin-left: 6px; }
+  </style>
+</head>
+<body>
+
+<div id="panel">
+  <span id="design">
+    <button onclick="color('#5C3A21')">Brown Chairs</button>
+    <button onclick="color('#D8CFC2')">Cream Chairs</button>
+    <button onclick="color('#4F5D4E')">Olive Chairs</button>
+    <button onclick="color('#1565C0')">Blue Chairs</button>
+    <button onclick="moveChairs('A')">Layout A</button>
+    <button onclick="moveChairs('B')">Layout B</button>
+    <button onclick="toggleChairs('both')">Hide/Show Both</button>
+    <button onclick="toggleChairs('left')">Hide/Show Left</button>
+    <button onclick="toggleChairs('right')">Hide/Show Right</button>
+    <button onclick="wall('#CFC7BC')">Greige Wall</button>
+    <button onclick="wall('#E8DCC8')">Beige Wall</button>
+    <button onclick="wall('#A8BBA2')">Green Wall</button>
+    <button onclick="resetRoom()">Reset</button>
+  </span>
+  <button id="enter">Enter VR</button>
+  <button id="exit" hidden>Exit VR</button>
+  <button id="recenter" hidden>Recenter</button>
+  <span id="status"></span>
+</div>
+
+<a-scene vr-mode-ui="enabled: false" background="color: #E8E3DC">
+  <a-light type="ambient" color="#FFF8F0" intensity="0.9"></a-light>
+  <a-light type="directional" color="#FFF2DF" intensity="0.75" position="-3 5 3"></a-light>
+  <a-light type="point" color="#FFE8CB" intensity="0.25" position="1.5 2.7 -2.7"></a-light>
+
+  <!-- FLOOR AND RUG -->
+  <a-box class="wood-floor" position="0 -0.05 -2"
+    width="7.2" height="0.1" depth="6.4"></a-box>
+  <a-box class="rug-fabric" position="0 0.01 -2.1"
+    width="4.4" height="0.02" depth="3.2"></a-box>
+
+  <!-- WALLS AND CEILING -->
+  <a-box id="backWall" class="plaster-wall"
+    position="0 1.8 -4.4" width="7.2" height="3.6" depth="0.1"></a-box>
+  <a-box class="plaster-wall side-wall" position="-3.6 1.8 -2"
+    width="0.1" height="3.6" depth="6.4"></a-box>
+  <a-box class="plaster-wall side-wall" position="3.6 1.8 -2"
+    width="0.1" height="3.6" depth="6.4"></a-box>
+  <a-box class="ceiling-finish" position="0 3.6 -2"
+    width="7.2" height="0.1" depth="6.4"></a-box>
+
+  <!-- WALL PANELS -->
+  <a-box class="wall-trim" position="-2.3 1.8 -4.34"
+    width="0.04" height="3.2" depth="0.02"></a-box>
+  <a-box class="wall-trim" position="-1.6 1.8 -4.34"
+    width="0.04" height="3.2" depth="0.02"></a-box>
+  <a-box class="wall-trim" position="1.1 1.8 -4.34"
+    width="0.04" height="3.2" depth="0.02"></a-box>
+  <a-box class="wall-trim" position="1.8 1.8 -4.34"
+    width="0.04" height="3.2" depth="0.02"></a-box>
+
+  <!-- WALL ART -->
+  <a-entity position="-0.25 2.05 -4.32">
+    <a-box class="walnut" width="1.36" height="1.16" depth="0.04"></a-box>
+    <a-box position="0 0 0.025" class="art-canvas"
+      width="1.28" height="1.08" depth="0.05"></a-box>
+    <a-box position="0 -0.2 0.06" class="art-earth"
+      width="1.26" height="0.45" depth="0.01"></a-box>
+    <a-box position="0 -0.35 0.065" class="art-brown"
+      width="1.26" height="0.25" depth="0.01"></a-box>
+  </a-entity>
+
+  <!-- WINDOW / CURTAINS -->
+  <a-entity position="3.52 1.8 -2.5">
+    <a-box width="0.04" height="3.4" depth="2.2"
+      material="color: #F8F5EF; roughness: 0.25; metalness: 0"></a-box>
+    <a-cylinder class="curtain-fabric" position="-0.12 0 -0.95"
+      radius="0.18" height="3.5"></a-cylinder>
+    <a-cylinder class="curtain-fabric" position="-0.12 0 0.95"
+      radius="0.18" height="3.5"></a-cylinder>
+  </a-entity>
+
+  <!-- FLOOR LAMP -->
+  <a-entity position="1.95 0 -3.4">
+    <a-cylinder class="walnut" position="0 0.02 0"
+      radius="0.16" height="0.04"></a-cylinder>
+    <a-cylinder class="walnut" position="0 0.85 0"
+      radius="0.025" height="1.65"></a-cylinder>
+    <a-cylinder position="0 1.72 0" radius-top="0.16"
+      radius-bottom="0.26" height="0.32"
+      material="color: #F5E6D3; roughness: 0.7"
+      emissive="#FFE4C4" emissiveIntensity="0.35"></a-cylinder>
+  </a-entity>
+
+  <!-- PLANT -->
+  <a-entity position="-2.65 0 -3.55">
+    <a-cylinder class="pot-ceramic" position="0 0.28 0"
+      radius="0.24" height="0.56"></a-cylinder>
+    <a-cone class="plant-leaf" position="0 1.15 0"
+      rotation="25 0 25" radius-bottom="0.16" radius-top="0" height="0.9"></a-cone>
+    <a-cone class="plant-leaf" position="0 1.15 0"
+      rotation="-25 0 -30" radius-bottom="0.16" radius-top="0" height="0.9"></a-cone>
+    <a-cone class="plant-leaf" position="0 1.25 0"
+      rotation="10 0 -45" radius-bottom="0.14" radius-top="0" height="0.95"></a-cone>
+    <a-cone class="plant-leaf" position="0 1.25 0"
+      rotation="-15 0 40" radius-bottom="0.14" radius-top="0" height="0.95"></a-cone>
+    <a-cone class="plant-leaf" position="0 1.35 0"
+      radius-bottom="0.14" radius-top="0" height="0.85"></a-cone>
+  </a-entity>
+
+  <!-- MAIN SOFA -->
+  <a-entity position="-0.35 0 -3.3">
+    <a-box class="walnut" position="0 0.04 0"
+      width="2.65" height="0.08" depth="0.92"></a-box>
+    <a-box class="sofa-fabric" position="0 0.24 0.04"
+      width="2.2" height="0.32" depth="0.82"></a-box>
+    <a-box class="sofa-fabric" position="0 0.56 -0.32"
+      width="2.55" height="0.54" depth="0.26"></a-box>
+    <a-cylinder class="sofa-fabric" position="-1.22 0.36 0"
+      rotation="90 0 0" radius="0.26" height="0.88"></a-cylinder>
+    <a-cylinder class="sofa-fabric" position="1.22 0.36 0"
+      rotation="90 0 0" radius="0.26" height="0.88"></a-cylinder>
+    <a-sphere class="sofa-fabric" position="-0.85 0.54 -0.08"
+      radius="0.13" scale="1 1 0.6"></a-sphere>
+    <a-sphere class="sofa-fabric" position="-0.64 0.54 -0.08"
+      radius="0.13" scale="1 1 0.6"></a-sphere>
+    <a-sphere class="sofa-fabric" position="-0.43 0.54 -0.08"
+      radius="0.13" scale="1 1 0.6"></a-sphere>
+  </a-entity>
+
+  <!-- SECOND SOFA -->
+  <a-entity position="1.95 0 -2.15" rotation="0 -65 0">
+    <a-box class="walnut" position="0 0.04 0"
+      width="1.65" height="0.08" depth="0.86"></a-box>
+    <a-box class="sofa-fabric" position="0 0.24 0.04"
+      width="1.35" height="0.32" depth="0.78"></a-box>
+    <a-box class="sofa-fabric" position="0 0.55 -0.3"
+      width="1.55" height="0.52" depth="0.24"></a-box>
+    <a-cylinder class="sofa-fabric" position="-0.74 0.36 0"
+      rotation="90 0 0" radius="0.24" height="0.82"></a-cylinder>
+    <a-cylinder class="sofa-fabric" position="0.74 0.36 0"
+      rotation="90 0 0" radius="0.24" height="0.82"></a-cylinder>
+    <a-sphere class="sofa-fabric" position="-0.3 0.52 -0.08"
+      radius="0.12" scale="1 1 0.6"></a-sphere>
+    <a-sphere class="sofa-fabric" position="-0.1 0.52 -0.08"
+      radius="0.12" scale="1 1 0.6"></a-sphere>
+  </a-entity>
+
+  <!-- COFFEE TABLE -->
+  <a-entity position="-0.05 0 -2.0">
+    <a-cylinder class="walnut" position="0 0.16 0"
+      radius="0.38" height="0.32" segments-radial="24"></a-cylinder>
+    <a-cylinder class="walnut" position="0 0.34 0"
+      radius="0.62" height="0.05" segments-radial="32"></a-cylinder>
+    <a-box class="decor-stone" position="-0.16 0.39 0.05"
+      rotation="0 18 0" width="0.26" height="0.05" depth="0.2"></a-box>
+    <a-sphere class="decor-ceramic" position="-0.12 0.48 -0.05"
+      radius="0.09" scale="1 1.2 1"></a-sphere>
+    <a-cylinder class="decor-ceramic" position="0.05 0.52 -0.08"
+      radius="0.07" height="0.28"></a-cylinder>
+  </a-entity>
+
+  <!-- LEFT CHAIR -->
+  <a-entity id="chairLeft" position="-1.25 0 -1.05" rotation="0 135 0">
+    <a-cylinder class="chair-base" position="0 0.04 0"
+      radius="0.41" height="0.08"></a-cylinder>
+    <a-cylinder class="chairColor" position="0 0.24 0"
+      radius="0.42" height="0.32"></a-cylinder>
+    <a-cylinder class="chairColor" position="0 0.46 -0.06"
+      radius="0.43" height="0.36" theta-length="210" theta-start="75"></a-cylinder>
+  </a-entity>
+
+  <!-- RIGHT CHAIR -->
+  <a-entity id="chairRight" position="1.1 0 -1.05" rotation="0 -135 0">
+    <a-cylinder class="chair-base" position="0 0.04 0"
+      radius="0.41" height="0.08"></a-cylinder>
+    <a-cylinder class="chairColor" position="0 0.24 0"
+      radius="0.42" height="0.32"></a-cylinder>
+    <a-cylinder class="chairColor" position="0 0.46 -0.06"
+      radius="0.43" height="0.36" theta-length="210" theta-start="75"></a-cylinder>
+  </a-entity>
+
+  <a-camera id="view" position="0 1.6 1.2"
+    look-controls="magicWindowTrackingEnabled: false"
+    wasd-controls="enabled: false"></a-camera>
+</a-scene>
+
+<script>
+/*
+  The texture maps below are generated as small seamless image canvases.
+  This keeps the project self-contained: no separate JPG files are required.
+*/
+function makeTexture(kind) {
+  const canvas = document.createElement('canvas');
+  const size = 512;
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+
+  const palettes = {
+    wood: ['#9a704f', '#b58a63', '#765238', '#c39a70'],
+    fabric: ['#d8cdbd', '#e8dfd1', '#cfc2b1', '#eee6da'],
+    rug: ['#d9cbb8', '#e5d9c9', '#cdbda8'],
+    plaster: ['#d0c3b1', '#d8cbbb', '#c9baa7'],
+    curtain: ['#c8b7a2', '#ddcfbd', '#bda98f']
+  };
+
+  const colors = palettes[kind] || palettes.plaster;
+  ctx.fillStyle = colors[0];
+  ctx.fillRect(0, 0, size, size);
+
+  if (kind === 'wood') {
+    for (let i = 0; i < 85; i++) {
+      const y = Math.random() * size;
+      ctx.strokeStyle = colors[i % colors.length];
+      ctx.globalAlpha = 0.18 + Math.random() * 0.22;
+      ctx.lineWidth = 1 + Math.random() * 5;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.bezierCurveTo(150, y - 12, 330, y + 12, size, y + Math.random() * 5);
+      ctx.stroke();
+    }
+    for (let i = 0; i < 8; i++) {
+      const x = Math.random() * size;
+      const y = Math.random() * size;
+      ctx.globalAlpha = 0.18;
+      ctx.strokeStyle = '#553923';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(x, y, 10 + Math.random() * 12, 3 + Math.random() * 5, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  } else if (kind === 'fabric' || kind === 'rug' || kind === 'curtain') {
+    ctx.globalAlpha = 0.18;
+    ctx.strokeStyle = '#8c7d6c';
+    ctx.lineWidth = 1;
+    const spacing = kind === 'rug' ? 7 : 5;
+    for (let i = 0; i <= size; i += spacing) {
+      ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, size); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(size, i); ctx.stroke();
+    }
+    ctx.globalAlpha = 0.12;
+    ctx.fillStyle = '#ffffff';
+    for (let i = 0; i < 1800; i++) {
+      ctx.fillRect(Math.random() * size, Math.random() * size, 1.5, 1.5);
+    }
+  } else {
+    for (let i = 0; i < 4200; i++) {
+      const v = Math.random();
+      ctx.fillStyle = v > 0.5 ? '#ffffff' : '#796d60';
+      ctx.globalAlpha = Math.random() * 0.055;
+      const s = Math.random() * 2.2;
+      ctx.fillRect(Math.random() * size, Math.random() * size, s, s);
+    }
+    ctx.globalAlpha = 0.08;
+    ctx.strokeStyle = '#ffffff';
+    for (let i = 0; i < 35; i++) {
+      ctx.beginPath();
+      const y = Math.random() * size;
+      ctx.moveTo(0, y);
+      ctx.lineTo(size, y + (Math.random() - 0.5) * 8);
+      ctx.stroke();
+    }
+  }
+
+  ctx.globalAlpha = 1;
+  const texture = new AFRAME.THREE.CanvasTexture(canvas);
+  texture.wrapS = texture.wrapT = AFRAME.THREE.RepeatWrapping;
+  texture.colorSpace = AFRAME.THREE.SRGBColorSpace;
+  texture.anisotropy = 8;
+  return texture;
+}
+
+function setTexturedMaterial(el, texture, options = {}) {
+  const mesh = el.getObject3D('mesh');
+  if (!mesh) return;
+  const material = new AFRAME.THREE.MeshStandardMaterial({
+    map: texture,
+    color: options.color || '#ffffff',
+    roughness: options.roughness ?? 0.9,
+    metalness: options.metalness ?? 0
+  });
+  mesh.material = material;
+  mesh.material.needsUpdate = true;
+}
+
+function applyTextureToClass(selector, texture, options = {}) {
+  document.querySelectorAll(selector).forEach(el => {
+    const apply = () => setTexturedMaterial(el, texture, options);
+    if (el.getObject3D('mesh')) apply();
+    else el.addEventListener('object3dset', apply, { once: true });
+  });
+}
+
+const chairLeft = document.querySelector("#chairLeft");
+const chairRight = document.querySelector("#chairRight");
+let chairColor = '#5C3A21';
+
+function color(c) {
+  chairColor = c;
+  document.querySelectorAll(".chairColor").forEach(el => {
+    const mesh = el.getObject3D('mesh');
+    if (mesh && mesh.material) mesh.material.color.set(c);
+    else el.setAttribute('material', 'color', c);
+  });
+}
+
+function moveChairs(mode) {
+  if (mode === 'A') {
+    chairLeft.setAttribute("position", { x: -1.25, y: 0, z: -1.05 });
+    chairLeft.setAttribute("rotation", { x: 0, y: 135, z: 0 });
+    chairRight.setAttribute("position", { x: 1.1, y: 0, z: -1.05 });
+    chairRight.setAttribute("rotation", { x: 0, y: -135, z: 0 });
+  } else {
+    chairLeft.setAttribute("position", { x: -1.8, y: 0, z: -1.6 });
+    chairLeft.setAttribute("rotation", { x: 0, y: 95, z: 0 });
+    chairRight.setAttribute("position", { x: 1.5, y: 0, z: -0.95 });
+    chairRight.setAttribute("rotation", { x: 0, y: -155, z: 0 });
+  }
+}
+
+function toggleChairs(which) {
+  if (which === 'left') {
+    chairLeft.setAttribute("visible", chairLeft.getAttribute("visible") === false);
+  } else if (which === 'right') {
+    chairRight.setAttribute("visible", chairRight.getAttribute("visible") === false);
+  } else {
+    const anyOn = chairLeft.getAttribute("visible") !== false ||
+                   chairRight.getAttribute("visible") !== false;
+    chairLeft.setAttribute("visible", !anyOn);
+    chairRight.setAttribute("visible", !anyOn);
+  }
+}
+
+function wall(c) {
+  const el = document.querySelector("#backWall");
+  el.setAttribute('data-wall-color', c);
+  const mesh = el.getObject3D('mesh');
+  if (mesh && mesh.material) mesh.material.color.set(c);
+}
+
+function resetRoom() {
+  color('#5C3A21');
+  moveChairs('A');
+  chairLeft.setAttribute('visible', true);
+  chairRight.setAttribute('visible', true);
+  wall('#CFC7BC');
+}
+
+const scene = document.querySelector('a-scene');
+const view = document.querySelector('#view');
+const enter = document.querySelector('#enter');
+const exit = document.querySelector('#exit');
+const recenter = document.querySelector('#recenter');
+const status = document.querySelector('#status');
+
+scene.addEventListener('loaded', () => {
+  const wood = makeTexture('wood');
+  const fabric = makeTexture('fabric');
+  const rug = makeTexture('rug');
+  const plaster = makeTexture('plaster');
+  const curtain = makeTexture('curtain');
+
+  applyTextureToClass('.wood-floor', wood, { roughness: 0.78 });
+  applyTextureToClass('.walnut', wood, { color: '#9b704d', roughness: 0.68 });
+  applyTextureToClass('.sofa-fabric', fabric, { color: '#fff4e4', roughness: 0.98 });
+  applyTextureToClass('.chairColor', fabric, { color: chairColor, roughness: 0.98 });
+  applyTextureToClass('.rug-fabric', rug, { color: '#e8ddce', roughness: 1 });
+  applyTextureToClass('.plaster-wall', plaster, { color: '#d2c5b3', roughness: 0.96 });
+  applyTextureToClass('.ceiling-finish', plaster, { color: '#e8e1d7', roughness: 0.96 });
+  applyTextureToClass('.curtain-fabric', curtain, { color: '#d5c5b1', roughness: 0.98 });
+  applyTextureToClass('.wall-trim', wood, { color: '#b7a58f', roughness: 0.8 });
+  applyTextureToClass('.chair-base', wood, { color: '#54351f', roughness: 0.72 });
+  applyTextureToClass('.pot-ceramic', plaster, { color: '#b69e87', roughness: 0.48 });
+  applyTextureToClass('.plant-leaf', fabric, { color: '#40583b', roughness: 0.9 });
+  applyTextureToClass('.decor-stone', plaster, { color: '#e1d6c7', roughness: 0.8 });
+  applyTextureToClass('.decor-ceramic', plaster, { color: '#c9b69d', roughness: 0.42 });
+  applyTextureToClass('.art-canvas', plaster, { color: '#e5d9c8', roughness: 0.95 });
+  applyTextureToClass('.art-earth', plaster, { color: '#b99a7d', roughness: 0.95 });
+  applyTextureToClass('.art-brown', wood, { color: '#87664c', roughness: 0.8 });
+
+  // Mobile VR orientation / split-screen controls
+  const T = AFRAME.THREE;
+  const renderer = scene.renderer;
+  const stereo = new T.StereoCamera();
+  stereo.eyeSep = 0.064;
+  stereo.aspect = 0.5;
+
+  const originalRender = renderer.render.bind(renderer);
+  const size = new T.Vector2();
+  let active = false;
+  let savedRotation = null;
+  let raw = null;
+  let reference = null;
+  let last = performance.now();
+  const euler = new T.Euler();
+  const q = new T.Quaternion();
+  const zAxis = new T.Vector3(0, 0, 1);
+  const fix = new T.Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5));
+  const rad = T.MathUtils.degToRad;
+  const keys = {};
+  window.addEventListener('keydown', e => { keys[e.code] = true; }, { passive: true });
+  window.addEventListener('keyup', e => { keys[e.code] = false; }, { passive: true });
+  window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+  const forward = new T.Vector3();
+  const right = new T.Vector3();
+
+  function orientation(e) {
+    if (e.alpha == null || e.beta == null || e.gamma == null) return;
+    const angle = screen.orientation?.angle ?? window.orientation ?? 0;
+    euler.set(rad(e.beta), rad(e.alpha), -rad(e.gamma), 'YXZ');
+    raw = new T.Quaternion().setFromEuler(euler)
+      .multiply(fix)
+      .multiply(q.setFromAxisAngle(zAxis, -rad(angle)));
+    if (!reference) {
+      reference = raw.clone();
+      status.textContent = 'Tracking active';
+    }
+    view.object3D.quaternion.copy(
+      savedRotation.clone().multiply(reference.clone().invert().multiply(raw))
+    );
+  }
+
+  renderer.render = function(world, camera) {
+    const now = performance.now();
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (!active && camera === scene.camera) {
+      const speed = 3.5 * dt;
+      view.object3D.getWorldDirection(forward);
+      forward.y = 0; forward.normalize();
+      right.crossVectors(forward, T.Object3D.DEFAULT_UP).normalize();
+      if (keys.KeyW || keys.ArrowUp) view.object3D.position.addScaledVector(forward, speed);
+      if (keys.KeyS || keys.ArrowDown) view.object3D.position.addScaledVector(forward, -speed);
+      if (keys.KeyD || keys.ArrowRight) view.object3D.position.addScaledVector(right, speed);
+      if (keys.KeyA || keys.ArrowLeft) view.object3D.position.addScaledVector(right, -speed);
+      view.object3D.position.x = T.MathUtils.clamp(view.object3D.position.x, -3.2, 3.2);
+      view.object3D.position.z = T.MathUtils.clamp(view.object3D.position.z, -3.8, 2.6);
+    }
+    if (!active || camera !== scene.camera) return originalRender(world, camera);
+    camera.updateMatrixWorld(true);
+    stereo.update(camera);
+    renderer.getSize(size);
+    const w = Math.floor(size.x / 2);
+    const h = size.y;
+    renderer.setScissorTest(true);
+    renderer.setViewport(0, 0, w, h);
+    renderer.setScissor(0, 0, w, h);
+    originalRender(world, stereo.cameraL);
+    renderer.setViewport(w, 0, size.x - w, h);
+    renderer.setScissor(w, 0, size.x - w, h);
+    originalRender(world, stereo.cameraR);
+    renderer.setScissorTest(false);
+    renderer.setViewport(0, 0, size.x, h);
+  };
+
+  enter.onclick = async () => {
+    if (!window.isSecureContext) {
+      status.textContent = 'Use HTTPS for sensors';
+      return;
+    }
+    if (!window.DeviceOrientationEvent) {
+      status.textContent = 'Orientation unavailable';
+      return;
+    }
+    try {
+      if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+        const permission = await DeviceOrientationEvent.requestPermission();
+        if (permission !== 'granted') {
+          status.textContent = 'Permission denied';
+          return;
+        }
+      }
+    } catch (err) {
+      status.textContent = 'Sensor permission failed';
+      return;
+    }
+
+    savedRotation = view.object3D.quaternion.clone();
+    reference = null;
+    raw = null;
+    view.setAttribute('look-controls', 'enabled', false);
+    view.setAttribute('wasd-controls', 'enabled', false);
+    active = true;
+    document.querySelector('#design').hidden = true;
+    enter.hidden = true;
+    exit.hidden = false;
+    recenter.hidden = false;
+    status.textContent = 'Waiting for sensor data';
+    window.addEventListener('deviceorientation', orientation);
+  };
+
+  recenter.onclick = () => {
+    if (raw) reference = raw.clone();
+  };
+
+  exit.onclick = () => {
+    active = false;
+    window.removeEventListener('deviceorientation', orientation);
+    if (savedRotation) view.object3D.quaternion.copy(savedRotation);
+    view.setAttribute('look-controls', 'enabled', true);
+    view.setAttribute('wasd-controls', 'enabled', true);
+    document.querySelector('#design').hidden = false;
+    enter.hidden = false;
+    exit.hidden = true;
+    recenter.hidden = true;
+    status.textContent = 'Normal view';
+  };
+});
+</script>
+</body>
+</html>
